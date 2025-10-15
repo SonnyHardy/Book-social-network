@@ -11,8 +11,8 @@ services:
       - postgres:/data/postgres
     ports:
       - 5432:5432
-    #networks:
-      #- spring-demo
+    networks:
+      - spring-demo
     restart: no
 
   mail-dev:        # serveur pour les mails
@@ -22,7 +22,47 @@ services:
     ports:
       - 1080:1080
       - 1025:1025
+    networks:
+      - spring-demo
 
+
+  bsn-api:         # image docker de notre api
+    container_name: bsn-api
+    image: sonnyhardy/bsn-api:1.0.0
+    restart: no
+    ports:
+      - 8082:8082
+    networks:
+      - spring-demo
+    depends_on:
+      - postgres-sql-bsn
+
+  bsn-ui:
+    container_name: bsn-ui
+    image: sonnyhardy/bsn-ui:1.0.0
+    restart: no
+    ports:
+      - 8083:80
+    networks:
+      - spring-demo
+    depends_on:
+      - bsn-api    #quay.io/keycloak/keycloak:25.0.6
+
+  keycloak:
+    container_name: keycloak-bsn
+    image: quay.io/keycloak/keycloak:25.0.6
+    restart: no
+    ports:
+      - 9090:8080
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    volumes:
+      - keycloak_data:/opt/jboss/keycloak/standalone/data
+    networks:
+      - spring-demo
+    command:
+      - "start-dev"
 
 
 networks:
@@ -31,5 +71,6 @@ networks:
 
 
 volumes:
+  keycloak_data:
   postgres:
     driver: local

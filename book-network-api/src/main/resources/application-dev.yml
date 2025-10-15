@@ -1,11 +1,13 @@
 spring:
   datasource:
+    #url: jdbc:postgresql://141.95.1.65:5432/book_social_network
     url: jdbc:postgresql://localhost:5432/book_social_network
     username: username
     password: password
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
+      #ddl-auto: update
     show-sql: false
     properties:
       hibernate:
@@ -13,32 +15,37 @@ spring:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
   mail:
-    host: localhost
-    port: 1025
-    username: root
-    password: root
+    #host: ${EMAIL_HOSTNAME}
+    host: smtp.gmail.com
+    port: 465
+    #username: ${EMAIL_USERNAME}
+    username: sonnyhardy265@gmail.com
+    #password: ${EMAIL_PASSWORD}
+    password: mtthoalxficomxzj
     properties:
       mail:
         smtp:
-          trust: "*"
-        auth: true
+          auth: true
+          ssl:
+            enable: true
+            trust: "*"
         starttls:
           enable: true
-        connectiontimeout: 5000
-        timeout: 3000
-        writetimeout: 5000
+    protocol: smtp
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:9090/realms/book-social-network
+          jwk-set-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/certs
 
 application:
-  security:
-    jwt:
-      secret-key: 6687eb0c6f20d3d3fa831d54171d5e42769ae6e04af22b619738ed726715b2af
-      expiration: 8640000
-  mailing:
-    frontend:
-      activation-url: http://localhost:4200/activate-account
+  cors:
+    origins: http://localhost:4200,http://localhost:8083,http://141.95.1.65:8083
   file:
     upload:
       photos-output-path: ./uploads
 
 server:
-  port: 8080
+  port: 8082

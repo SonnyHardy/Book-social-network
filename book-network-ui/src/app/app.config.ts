@@ -1,9 +1,19 @@
-import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
+import {APP_INITIALIZER, ApplicationConfig, provideZoneChangeDetection} from '@angular/core';
 import { provideRouter } from '@angular/router';
 
 import { routes } from './app.routes';
-import {HTTP_INTERCEPTORS, HttpClient, provideHttpClient, withInterceptors} from "@angular/common/http";
+import {
+  provideHttpClient,
+  withInterceptors
+} from "@angular/common/http";
 import {httpTokenInterceptor} from "./services/interceptor/http-token.interceptor";
+import {KeycloakService} from "./services/keycloak/keycloak.service";
+import {provideToastr} from "ngx-toastr";
+
+
+export function kcFactory(kcService: KeycloakService) {
+  return () => kcService.init();
+}
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -11,6 +21,19 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     //provideHttpClient(),
     provideHttpClient(withInterceptors([httpTokenInterceptor])),
-    //{provide: HTTP_INTERCEPTORS, useValue: httpTokenInterceptor, multi: true}
+    {
+      provide: APP_INITIALIZER,
+      deps: [KeycloakService],
+      useFactory: kcFactory,
+      multi: true
+    },
+    provideToastr({
+      progressBar: true,
+      closeButton: true,
+      newestOnTop: true,
+      tapToDismiss: true,
+      positionClass: "toast-bottom-right",
+      timeOut: 5000
+    }),
   ]
 };

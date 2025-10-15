@@ -29,11 +29,11 @@ import io.swagger.v3.oas.annotations.servers.Server;
         servers = {
                 @Server(
                         description = "Local ENV",
-                        url = "http://localhost:8080/api/v1"
+                        url = "http://localhost:8082/api/v1"
                 ),
                 @Server(
                         description = "PROD ENV",
-                        url = "https://some-url.com"
+                        url = "http://141.95.1.65:8082/api/v1"
                 )
         },
         security = {
